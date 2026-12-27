@@ -41,10 +41,11 @@
 
   <title>101 Dayama</title>
   <style>
-    /* iOS: kaydırma/çekme hareketleri oyunu bozmasın; zemin oyun laciverti
-       (çentik yanlarındaki güvenli alan şeritleri beyaz kalmasın) */
+    /* iOS: kaydırma/çekme hareketleri oyunu bozmasın; zemin oyunun çuha
+       yeşili (çentik yanlarındaki güvenli alan şeritleri beyaz kalmasın,
+       açılış introsu aynı renkten başlasın: lib/ui/acilis_introsu.dart) */
     html, body {
-      background: #0E2A42;
+      background: #1C5738;
       overscroll-behavior: none;
       touch-action: none;
       -webkit-user-select: none;
@@ -137,6 +138,8 @@
       addEventListener('orientationchange', olc);
     })();
   </script>
+  <!-- MASA BİLDİRİMİ: izin ve abonelik (lib/services/bildirim_web.dart). -->
+  <script src="bildirim.js"></script>
 </head>
 <body>
   <!--
