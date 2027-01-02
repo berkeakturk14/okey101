@@ -58,6 +58,64 @@
       margin: 0;
       padding: 0;
     }
+    /* AÇILIŞ: kapalı üç taş. Yer ve boylar lib/ui/acilis_introsu.dart
+       (KapaliTas) ile AYNI: oyun tam bu taşları devralıp çeviriyor. */
+    #acilis {
+      --en: clamp(85px, 17vmin, 170px);
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #1C5738;
+      pointer-events: none;
+      transition: opacity .13s;
+    }
+    #acilis img {
+      position: absolute;
+      left: calc(50% + var(--en) * (var(--x) - .64));
+      top: calc(50% + var(--en) * (var(--y) - .74 - .91));
+      width: calc(var(--en) * 1.28);
+      height: calc(var(--en) * 1.82);
+      transform: rotate(var(--aci));
+      animation: acilis-kipirda 2.4s calc(.6s + var(--n) * .13s) infinite;
+    }
+    @keyframes acilis-kipirda {
+      7% { transform: translateY(-5px) rotate(calc(var(--aci) + 1.5deg)); }
+      14%, to { transform: rotate(var(--aci)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #acilis img { animation: none; }
+    }
+    /* Açılış 3 saniyeyi geçerse: küçük ilerleme çizgisi. */
+    #acilis i {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 120px;
+      height: 4px;
+      margin: calc(var(--en) * .4) -60px;
+      border-radius: 2px;
+      overflow: hidden;
+      background: #0003;
+      visibility: hidden;
+      animation: acilis-cik 0s 3s forwards;
+    }
+    #acilis i::before {
+      content: '';
+      display: block;
+      width: 40%;
+      height: 100%;
+      border-radius: 2px;
+      background: #F2C14E;
+      animation: acilis-kay 1.2s ease-in-out infinite;
+    }
+    @keyframes acilis-cik { to { visibility: visible; } }
+    @keyframes acilis-kay {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(250%); }
+    }
   </style>
   <link rel="manifest" href="manifest.json">
 
@@ -142,6 +200,33 @@
   <script src="bildirim.js"></script>
 </head>
 <body>
+  <!-- AÇILIŞ: oyun inerken görünür, menü hazır olana kadar oyunun
+       ÜSTÜNDE kalır. Dart hazır olunca okeyAcilisBitti'yi çağırıyor
+       (lib/services/acilis_sayfasi_web.dart). -->
+  <div id="acilis">
+    <img alt="" src="assets/assets/acilis/kapali_tas.webp"
+         style="--n:0;--x:-1.0714;--y:.0429;--aci:-.1rad">
+    <img alt="" src="assets/assets/acilis/kapali_tas.webp"
+         style="--n:1;--x:0;--y:-.0286;--aci:.02rad">
+    <img alt="" src="assets/assets/acilis/kapali_tas.webp"
+         style="--n:2;--x:1.0714;--y:.0714;--aci:.13rad">
+    <i></i>
+  </div>
+  <script>
+    window.okeyAcilisBitti = function () {
+      window.okeyAcilisBitti = null; // Dart: sayfanınki yok artık
+      var ekran = document.getElementById('acilis');
+      ekran.style.opacity = 0;
+      setTimeout(function () { ekran.remove(); }, 200);
+    };
+    // Dart çağıramazsa bu ekran oyunun üstünde kalmasın. Erken kalkarsa da belli
+    // olmaz: altında oyunun kendi açılış ekranı var, aynı görünüyor.
+    addEventListener('flutter-first-frame', function () {
+      setTimeout(function () {
+        if (window.okeyAcilisBitti) okeyAcilisBitti();
+      }, 4000);
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
